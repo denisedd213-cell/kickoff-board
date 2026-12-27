@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>專案啟動看板</title>
+<meta name="description" content="中文專案管理指揮中心看板：九個階段欄位從啟動、想法釐清、規格、拆票分流、建置、測試、審查、上線到回饋迴圈，每張卡對應一個技能指令或連接器。可切換快速路徑、看板路徑與回饋迴圈並播放流程動畫，下方有連接器工具帶、每週節奏與可編輯的週次計畫。">
+<meta property="og:title" content="專案啟動看板">
+<meta property="og:type" content="website">
+<meta property="og:description" content="九個階段、每張卡都接上一個技能或連接器：想法、規格、拆票、建置、測試、審查、上線。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' fill='%23262b2f'/%3E%3Crect x='5' y='5' width='4' height='16' fill='%23e8915f'/%3E%3Crect x='11' y='5' width='4' height='11' fill='%237fc19d'/%3E%3Crect x='17' y='5' width='4' height='7' fill='%2386bcdc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d5d5d0,#1b1e20);--ink:light-dark(#22262a,#e7e4db);--mut:light-dark(#4d5255,#a9aaa3);--line:light-dark(#a3a49e,#454a4d);--card:light-dark(#f3f2ed,#2a2e30);--panel:light-dark(#e6e5e0,#222628);
+--steel:light-dark(#3a4045,#6d757a);--plate:#262b2f;--plate2:#30363b;--pin:#e7e4db;--pmut:#aeb1ad;--stampred:light-dark(#a5321f,#ef8a72);
+--serif:"Noto Serif TC","Songti TC",serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+/* 階段色：機具漆色 */
+--s1:light-dark(#a2431b,#e8915f);--s2:light-dark(#7d5a10,#d6ab52);--s3:light-dark(#9c2f3b,#ec8b8f);--s4:light-dark(#474c86,#a9afe6);--s5:light-dark(#2c6349,#7fc19d);--s6:light-dark(#1f6266,#77c0c2);--s7:light-dark(#2a5d7c,#86bcdc);--s8:light-dark(#3b4f77,#a0b4dc);--s9:light-dark(#51565a,#b8bcbd);
+--r:var(--s1);--u:var(--s2);--m:var(--s7);
+/* 種類色：白字在上 */
+--k1:#2c6349;--k2:#5e4b7c;--k3:#2a5d7c;--k4:#96501a;--k5:#5d6265;--k6:#3e474e;
+--doing:light-dark(#7d5a10,#d6ab52);--done:light-dark(#2c6349,#7fc19d);--block:light-dark(#a5321f,#ef8a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header,main,footer{max-width:1440px;margin:0 auto;padding:0 20px}
+code,.cmd{font-family:var(--mono)}
+button{font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--steel);background:var(--card);color:var(--ink);border-radius:2px;padding:8px 14px;min-height:44px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,.card:focus-visible,summary:focus-visible,a:focus-visible,td:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+
+/* 門面：混凝土牆與鋼製銘牌 */
+.hero{border-bottom:8px solid var(--steel);background-color:light-dark(#c6c6c0,#24282a);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .55 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E")}
+.hero .in{max-width:1440px;margin:0 auto;padding:56px 20px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:end}
+h1{font-family:var(--serif);font-size:clamp(40px,7vw,88px);line-height:1.1;margin:0;font-weight:900;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+h1 .logo{width:64px;height:64px;border-radius:2px;background:var(--plate);display:grid;place-items:center;flex:none}
+.hero p{font-family:var(--serif);font-weight:500;font-size:17px;line-height:1.9;margin:20px 0 0;max-width:38em}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--plate);color:var(--pin);border-radius:4px;padding:22px;position:relative;box-shadow:0 2px 0 #0006,0 14px 24px -14px #0009;
+background-image:radial-gradient(circle at 10px 10px,#8b9195 0 3px,#0000 3.6px),radial-gradient(circle at calc(100% - 10px) 10px,#8b9195 0 3px,#0000 3.6px),radial-gradient(circle at 10px calc(100% - 10px),#8b9195 0 3px,#0000 3.6px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#8b9195 0 3px,#0000 3.6px)}
+.kpis div:not(.bar){padding:12px 14px}
+.kpis>div:nth-child(-n+2){border-bottom:1px solid #4b5359}
+.kpis>div:nth-child(odd){border-right:1px solid #4b5359}
+.kpis small{display:block;color:var(--pmut);font-size:13px}
+.kpis b{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.4}
+.kpis a{text-underline-offset:5px;text-decoration-thickness:1px}
+.kpis a:focus-visible{outline-color:#e8915f}
+.bar{height:6px;background:#4b5359;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#d6ab52;width:0;transition:width .4s}
+
+h2{font-family:var(--serif);font-size:32px;line-height:1.35;margin:72px 0 10px;font-weight:900;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 20px;max-width:46em}
+
+/* 工作牆 */
+.board{margin-top:32px;border:1px solid var(--steel);border-radius:4px;background-color:var(--panel);background-image:radial-gradient(light-dark(#b4b5af,#111415) 1.6px,transparent 2px);background-size:22px 22px;padding:18px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tools input{flex:1 1 240px;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--steel);border-radius:2px;background:var(--card);color:var(--ink);min-height:44px}
+.tools input::placeholder{color:var(--mut);opacity:1}
+.paths{display:flex;gap:8px;flex-wrap:wrap}
+.lane{display:grid;grid-template-columns:150px repeat(9,minmax(172px,1fr));gap:16px;align-items:start;min-width:1900px;padding:30px 4px 8px;position:relative}
+.lane::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(light-dark(#6c747a,#8d959a),var(--steel) 55%,light-dark(#23282c,#3f464a));border-radius:4px}
+.router{margin-top:62px;text-align:center;position:relative}
+.router::before,.stage::before{content:"";position:absolute;left:50%;border-left:2px solid var(--steel);top:-24px;height:24px}
+.router::before{top:-86px;height:84px}
+.router .lab{font-size:12px;font-weight:700;color:var(--ink);background:var(--panel);position:relative;padding:2px 0;margin-bottom:12px}
+.router .card{background:var(--plate);border-color:var(--plate);color:var(--pin);padding:30px 10px 18px}
+.router .card span{color:var(--pmut)}
+.stage{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:2px;padding:10px 10px 18px;background:color-mix(in srgb,var(--panel) 90%,transparent);position:relative}
+.sh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.sh button{min-height:28px;width:28px;padding:0;border-radius:50%;border:1px solid var(--c);color:var(--c);font-size:13px;line-height:1;background:var(--card);position:relative}
+.sh button::after{content:"";position:absolute;inset:-8px}
+.st{font-size:11px;color:var(--mut);margin-top:8px}
+.sn{font-family:var(--serif);font-size:22px;font-weight:900;color:var(--c);line-height:1.4;padding-bottom:4px;margin-bottom:20px;border-bottom:1px solid var(--c)}
+.cards{display:grid;gap:22px}
+.stage.closed .cards{display:none}
+/* 吊牌工單 */
+.card{position:relative;text-align:center;border:1px solid var(--line);border-bottom:3px solid var(--c);border-radius:2px;background:var(--card);padding:27px 8px 14px;cursor:pointer;box-shadow:0 1px 2px #0003;transition:opacity .25s,transform .25s,box-shadow .25s}
+.card::before{content:"";position:absolute;top:9px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--panel);box-shadow:inset 0 1px 2px #0009,0 0 0 2px var(--line)}
+.card:hover{transform:translateY(2px)}
+.card b{display:block;font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.card span{display:block;font-size:12px;color:var(--mut);line-height:1.5;margin-top:3px}
+.card .cmd{display:block;font-size:11px;margin-top:7px;color:var(--c);overflow-wrap:anywhere}
+.card .k{position:absolute;top:-9px;left:6px;font-size:10px;line-height:1.6;font-weight:700;font-style:normal;border-radius:2px;padding:1px 6px;color:#fff;background:var(--kc)}
+.card .tag{position:absolute;top:-10px;right:6px;font-size:11px;line-height:1.5;background:var(--card);border:1px solid var(--c);border-radius:2px;padding:0 7px;color:var(--ink);font-style:normal}
+.card .dot{display:none}
+.card::after{position:absolute;right:5px;bottom:-12px;font:700 11px/1.5 var(--serif);border:1.5px solid;border-radius:2px;padding:0 6px;background:var(--card);transform:rotate(-5deg)}
+.s-doing::after{content:"進行中";color:var(--doing)}.s-done::after{content:"完成";color:var(--done)}.s-block::after{content:"卡關";color:var(--block)}
+.s-done b{text-decoration:line-through;text-decoration-color:var(--mut)}
+.card.dec{--c:var(--s7)!important;background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid var(--c);border-bottom-width:3px}
+.card.hide,.dim .card:not(.on){opacity:.2}
+.card.on{box-shadow:0 0 0 2px var(--c)}
+.card.pulse{transform:translateY(-4px);box-shadow:0 0 0 5px var(--c)}
+.band{margin-top:30px;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:2px;padding:12px 12px 20px;min-width:1900px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.band .sh{font-family:var(--serif);font-size:16px}
+.band .cards{gap:16px;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink);margin:16px -18px -18px;padding:12px 18px;align-items:center;background:var(--panel);border-top:1px solid var(--line)}
+.legend em{font-style:normal;font-size:11px;font-weight:700;color:#fff;border-radius:2px;padding:1px 6px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+
+/* 流程 */
+.flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:8px solid var(--steel)}
+.flow div{padding:16px 12px 20px;border-right:1px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow em{font-family:var(--serif);font-style:normal;font-size:44px;font-weight:900;color:var(--c);line-height:1.1}
+.flow b{display:block;margin-top:6px;font-size:17px}.flow small{display:block;color:var(--mut);font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+.fork{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:20px;border-top:1px solid var(--line);padding-top:20px}
+.fork b{font-family:var(--serif);font-size:20px}.fork p{margin:6px 0 0;color:var(--mut);font-size:15px}
+
+/* 每週：週曆紙 */
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-top:8px solid var(--steel)}
+.week div{padding:18px 16px;border-right:1px solid var(--line)}
+.week div:last-child{border-right:0}
+.week small{color:var(--mut);font-size:14px;display:block}.week b{display:block;font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.4}
+.week p{margin:8px 0 14px;font-size:14px}
+.week code{display:inline-block;font-size:11.5px;background:light-dark(#e9dfc4,#443a22);padding:2px 7px;border-radius:2px;margin:0 4px 5px 0}
+.week code.mc{background:light-dark(#d3e0e8,#213948)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
+#plan{background:var(--card);border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+#plan thead th{background:var(--plate);color:var(--pin)}
+#plan td:first-child{font-family:var(--serif);font-weight:900;font-size:16px}
+#plan td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.now td{background:light-dark(#e9dfc4,#443a22)}
+td[contenteditable]{outline:none}td[contenteditable]:focus{background:color-mix(in srgb,var(--r) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--r)}
+.note{font-size:14px;color:var(--mut)}
+
+/* SA 方案：卷宗 */
+.sax{margin:0;scroll-margin-top:0}
+.sax .sub b{color:var(--ink)}
+.sax-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin:20px 0;border-top:1px solid var(--steel)}
+.sax-roles div{border-bottom:1px solid var(--line);padding:12px 0}
+.sax-roles b{display:block;font-family:var(--serif);font-size:17px}.sax-roles span{font-size:14px;color:var(--mut)}
+.sax-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mut);margin:6px 0 18px}
+.sax-legend span{display:inline-flex;align-items:center;gap:6px}
+.sax i.L,.sax i.C,.sax i.I{display:inline-block;width:14px;height:14px;border:1.5px solid var(--done);vertical-align:-2px}
+.sax i.L{background:var(--done)}.sax i.C{background:linear-gradient(135deg,var(--done) 50%,transparent 50%)}.sax i.I{border-color:var(--line)}
+.sax-st{border:1px solid var(--line);border-radius:2px;margin:12px 0;background:var(--card);overflow:hidden}
+.sax-st summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:14px 18px}
+.sax-st summary:hover{background:var(--panel)}
+.sax-st summary:focus-visible{outline-offset:-3px}
+.sax-st summary::-webkit-details-marker{display:none}
+.sax-st summary::before{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .2s;flex:none}
+.sax-st[open] summary::before{transform:rotate(45deg)}
+.sax-st summary em{font-family:var(--serif);font-style:normal;font-weight:900;font-size:34px;line-height:1.2;color:var(--r);min-width:.8em}
+.sax-st summary b{font-family:var(--serif);font-size:21px;font-weight:900}.sax-st summary small{color:var(--mut);font-size:13px}
+.sax-gate{margin-left:auto;font-size:13px;border:1.5px solid var(--stampred);border-radius:2px;padding:2px 12px;color:var(--stampred);font-weight:700}
+.sax-st[open] summary{border-bottom:1px solid var(--line)}
+.sax-body{padding:18px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.sax-goal{margin:0;font-size:15px;max-width:56em}
+.sax-t{width:100%;border-collapse:collapse;font-size:14px}
+.sax-body>.sax-t{min-width:0;table-layout:fixed}
+.sax-body>.sax-t th:nth-child(1){width:7em}
+.sax-body>.sax-t th:nth-child(2){width:38px}
+.sax-body>.sax-t th:nth-child(4){width:20%}
+.sax-body>.sax-t th:nth-child(5){width:27%}
+.sax-body>.sax-t td{overflow-wrap:anywhere;line-height:1.65}
+.sax-body>.sax-t td:last-child{color:var(--ink);font-weight:500}
+.sax-t th,.sax-t td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+.sax-t th{font-size:13px;color:var(--mut);white-space:nowrap}
+.sax-t td:first-child{white-space:nowrap;font-weight:700}
+.sax-t td:nth-child(2){width:22px}
+.sax-m td:nth-child(2){width:auto}.sax-m td:first-child{white-space:normal;min-width:9em}
+.sax>.scroll>.sax-t{background:var(--card);border:1px solid var(--line)}
+.sax>.scroll>.sax-t td:nth-child(2){width:auto;white-space:nowrap}
+.sax-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;border-top:1px solid var(--steel);padding-top:14px}
+.sax-two h4,.sax-h4{margin:0 0 6px;font-family:var(--serif);font-size:16px}
+.sax-two ul{margin:0;padding-left:1.2em;font-size:14px}
+.sax-rec{margin:0;padding:12px 16px;background:light-dark(#dde8e0,#233a2f);font-size:14.5px}
+.sax-h3{margin:48px 0 6px;font-family:var(--serif);font-weight:900;font-size:24px}
+.sax-rules{font-size:15px;padding-left:1.4em;margin:6px 0 20px;max-width:52em}
+@media(max-width:700px){.sax-two{grid-template-columns:1fr}.sax-gate{margin-left:0}
+.sax-body>.sax-t thead{display:none}
+.sax-body>.sax-t,.sax-body>.sax-t tbody,.sax-body>.sax-t tr,.sax-body>.sax-t td{display:block;width:auto}
+.sax-body>.sax-t tr{border-bottom:1px solid var(--line);padding:10px 0}
+.sax-body>.sax-t td{border:0;padding:2px 0}
+.sax-body>.sax-t td:nth-child(2){display:none}
+.sax-body>.sax-t td:nth-child(4)::before{content:"交出：";color:var(--mut)}
+.sax-body>.sax-t td:nth-child(5)::before{content:"檢核：";color:var(--mut)}}
+footer{margin-top:64px;padding:26px 20px 56px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+dialog{border:0;border-top:8px solid var(--c);border-radius:2px;padding:0;max-width:540px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0008}
+dialog::backdrop{background:rgb(15 18 20/.6)}
+.dh{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.dh small{color:var(--c);font-weight:700}.dh h3{margin:4px 0 0;font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;overflow-wrap:anywhere}
+.db{padding:10px 22px 16px;margin:0}.db dt{font-size:13px;color:var(--mut);font-weight:700;margin-top:12px}.db dd{margin:2px 0 0}
+.db .cmd{font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.db .cmd span{overflow-wrap:anywhere}
+.db .cmd button{min-height:36px;padding:2px 12px;font:13px "Noto Sans TC",sans-serif;flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 18px}
+.seg:empty{display:none}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr);padding:36px 20px;gap:28px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.week div{border-bottom:1px solid var(--line)}.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.flow div{border-bottom:1px solid var(--line)}.fork{grid-template-columns:minmax(0,1fr);gap:18px}.sax-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.week,.sax-roles{grid-template-columns:minmax(0,1fr)}.week div{border-right:0}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:27px;margin-top:56px}h1 .logo{width:48px;height:48px}.kpis{padding:18px 12px}.kpis div:not(.bar){padding:10px}.kpis b{font-size:17px}.board{padding:12px}.legend{margin:14px -12px -12px;padding:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="hero">
+ <div class="in">
+  <div>
+   <h1><span class="logo"><svg width="30" height="30" viewBox="0 0 26 26"><rect x="2" y="3" width="6" height="20" rx="1.5" fill="#e8915f"/><rect x="10" y="3" width="6" height="13" rx="1.5" fill="#7fc19d"/><rect x="18" y="3" width="6" height="8" rx="1.5" fill="#86bcdc"/></svg></span>專案啟動看板</h1>
+   <p>政府採購標案資料專案的 PM 指揮中心。九個階段、每張卡都接上一個技能或連接器：想法 → 規格 → 拆票 → 建置 → 測試 → 審查 → 上線，再由問題回收繞回規格。每週一開盤、週五結算。</p>
+  </div>
+  <div class="kpis">
+   <div><small>本週</small><b id="wk">—</b></div>
+   <div><small>路線進度</small><b id="pct">—</b><div class="bar"><i id="bar"></i></div></div>
+   <div><small>目前階段</small><b id="stg">—</b></div>
+   <div><small>SA 方案</small><b><a href="#sa" style="color:inherit">階段 4 到 9 ↓</a></b></div>
+  </div>
+ </div>
+</section>
+
+<main>
+<section class="board" aria-label="路線圖">
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜尋卡片或指令，例如：規格、qa、Gmail">
+    <div class="paths" id="paths">
+      <button data-p="">全部</button>
+      <button data-p="fast">快速路徑</button>
+      <button data-p="board">看板路徑</button>
+      <button data-p="loop">回饋迴圈</button>
+      <button data-p="week">每週例行</button>
+    </div>
+    <button id="play">▶ 播放流程</button>
+    <button id="col">全部收合</button>
+  </div>
+  <div class="scroll" id="wrap">
+    <div class="lane" id="lane"></div>
+    <div class="band" style="--c:var(--u)"><div class="sh">隨時可用的技能 · 任何階段、任何順序</div><div class="cards" id="utils"></div></div>
+    <div class="band" style="--c:var(--m)"><div class="sh">連接器 MCP · 看板的手腳</div><div class="cards" id="mcps"></div></div>
+  </div>
+  <div class="legend">
+    <span><em style="background:var(--k1)">已安裝</em> 可直接下指令</span>
+    <span><em style="background:var(--k2)">外部</em> 需另外安裝</span>
+    <span><em style="background:var(--k3)">連接器</em> 已連線</span>
+    <span><em style="background:var(--k4)">需授權</em> 先到 /mcp 授權</span>
+    <span><em style="background:var(--k5)">規劃中</em> 尚未推出</span>
+    <span><i style="background:var(--doing)"></i>進行中</span><span><i style="background:var(--done)"></i>完成</span><span><i style="background:var(--block)"></i>卡關</span>
+  </div>
+</section>
+
+<h2>主線流程</h2>
+<p class="sub">一張票從想法走到上線的固定路線。拆完票後依張數分流，上線後由 /super-collect 從錯誤與數據回收真問題，再寫成下一輪規格。</p>
+<div class="flow" id="flow"></div>
+<div class="fork">
+  <div><b>1–5 張票：快速路徑</b><p>/implement-spec 一次對話做完，不跑 QA 線。適合小修、單一功能。</p></div>
+  <div><b>6 張以上：看板路徑</b><p>/super-board 在 GitHub Project 上開三條線：super-build 建置、super-qa 測試、super-review 審查。</p></div>
+  <div><b>回饋迴圈</b><p>審查完成後，/super-collect 讀 Sentry、PostHog、GitHub，把驗證過的問題寫成 findings 文件，回到 /to-spec。</p></div>
+</div>
+
+<h2>每週節奏</h2>
+<p class="sub">每天用哪個技能、搭哪個連接器。黃色是技能，藍色是連接器。</p>
+<div class="week" id="week"></div>
+
+<h2>週次計畫</h2>
+<p class="note">表格可直接點選編輯，內容存在這台瀏覽器。以下是建議初稿，請依實際調整。</p>
+<div class="scroll"><table id="plan"><thead><tr><th>週次</th><th>日期</th><th>主要階段</th><th>本週目標</th><th>交付物</th><th>風險 / 備註</th></tr></thead><tbody></tbody></table></div>
+
+<section class="sax" id="sa" aria-labelledby="saH">
+<h2 id="saH">SA 方案：階段 4 到 9（POC 驗證 → 上線與維運）</h2>
+<p class="sub">「規格」階段交棒後，用 SA／SI 知識框架的六個角色往下走。每個階段寫清楚：何時、要驗什麼、六個角色誰主導、交出什麼、檢核問題、這個專案已有的決議與證據，以及<b>關卡會議的會議紀錄怎麼寫</b>。這個專案一人身兼多角，角色欄先寫「誰代理」。</p>
+
+<div class="sax-roles">
+ <div><b>售前顧問</b><span>PM 對內提案：把結果寫成決策者看得懂的一頁</span></div>
+ <div><b>POC 檢核</b><span>你＋Claude：用量得到的標準判通過／不通過</span></div>
+ <div><b>產品經理</b><span>PM：決定週清單做什麼、不做什麼</span></div>
+ <div><b>專案經理</b><span>PM：範圍、時程、風險、週節奏</span></div>
+ <div><b>工程師</b><span>資料工程（目前是 Claude）：pipeline、hook、排程</span></div>
+ <div><b>客戶</b><span>決策者（D-1 未定：業務或採購部門）＋業務使用者</span></div>
+</div>
+
+<div class="sax-legend"><span><i class="L"></i>主導</span><span><i class="C"></i>協作</span><span><i class="I"></i>知會</span><span>出口代號對應「Loop 停止條件」：驗證成功／需澄清／動作被擋／沒有進展／預算用完</span></div>
+
+<!-- ===== 4 POC ===== -->
+<details class="sax-st" open>
+<summary><em>4</em><b>POC 驗證</b><small>W3 · 12/28 到 1/1（12/16 已先跑原型）</small><span class="sax-gate">關卡：POC 判定會</span></summary>
+<div class="sax-body">
+ <p class="sax-goal"><b>要驗的最大假設</b>：H1 API 拿得到截止投標日（G-1）；H2 決標金額能自動分金額類型（G-6）；H3 可投／有資格三態判定每筆都有證據（ADR-003）；H4 強勢廠商與投標順序規則，業務認同。</p>
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="C"></i></td><td>把 POC 結果寫成給決策者的一頁：截止日補齊率、金額類型分布、試算前後差異</td><td>POC 成果一頁</td><td>結果有對到決策者要不要投資的理由嗎？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="L"></i></td><td>定判準並逐項判：截止日補齊率 ≥ 95%、金額類型 100% 有標、案號 E+ = 0、每筆判定有證據編號、業務抽 10 案同意 ≥ 8 案</td><td>POC 檢核表與結果報告</td><td>每一項判定都有證據嗎？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>收集 POC 暴露的缺口：vendors.csv 不存在（G-3）、品項對照表（G-4）</td><td>產品缺口紀錄</td><td>缺口是通案還是個案？</td></tr>
+  <tr><td>專案經理</td><td><i class="C"></i></td><td>時間盒 2 週；不在 POC 裡偷做建置（例如週清單排版）</td><td>POC 週報</td><td>有沒有在 POC 裡偷偷做專案？</td></tr>
+  <tr><td>工程師</td><td><i class="L"></i></td><td>原型 <code>pipeline/enrich_dec.py</code>：重撈明細、補截止日、金額類型 8 類、一案一列規則；快取可重跑</td><td>pipeline/out/*.csv、summary.json</td><td>這個環境拆得掉、複製得出來嗎？</td></tr>
+  <tr><td>客戶</td><td><i class="L"></i></td><td>指派 POC 簽核人；提供人工登打檔與欄位定義</td><td>POC 簽核</td><td>誰說了算「通過」？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>RK-1 到 RK-7 風險與決策依據規則 1 到 7（Weeks 分頁）</li><li>資料分層規則 L0 到 L6（docs/資料分層規則_2026-12-16.md）</li><li>agent-context-demo：三態判定與證據編號示範</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：判準全過且有簽核 → 進 5</li><li><b>需澄清</b>：簽核人未定（D-1）→ 升級決策者</li><li><b>動作被擋</b>：API 拿不到截止日 → 改從公告頁補抓</li></ul></div>
+ </div>
+</div>
+</details>
+
+<!-- ===== 5 報價與合約 ===== -->
+<details class="sax-st">
+<summary><em>5</em><b>報價與合約</b><small>W4 · 1/4 到 1/8</small><span class="sax-gate">關卡：預算與服務協議核准</span></summary>
+<div class="sax-body">
+ <p class="sax-goal"><b>這個專案的「合約」</b>是對內的預算核准與服務協議：決策者核准總預算（預算分頁 BAC、門檻 10%），付款里程碑改成<b>撥款／驗收里程碑</b>，每一個都綁一條 POC 指標。</p>
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="L"></i></td><td>人天估算（費率見內部預算分頁）；里程碑綁驗收；假設與風險寫進提案</td><td>預算初估與提案</td><td>每個里程碑都綁得到驗收嗎？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="I"></i></td><td>把 POC 判準原文寫成驗收指標附件</td><td>驗收指標附件</td><td>協議的驗收指標跟 POC 一致嗎？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>確認資料來源條款：pcc-api 免費額度與用量、第三方資料不保證正確（RK-6）</td><td>資料來源條款確認</td><td>我們的用法有超出授權或額度嗎？</td></tr>
+  <tr><td>專案經理</td><td><i class="C"></i></td><td>WBS 與里程碑；變更流程寫進協議：新需求走 negotiation-coordinator 與週結核准</td><td>初版專案計畫</td><td>變更流程有寫進協議嗎？</td></tr>
+  <tr><td>工程師</td><td><i class="C"></i></td><td>逐項估工，技術假設寫下來（排程主機、API key、儲存）</td><td>估工明細</td><td>估算的假設有寫下來嗎？</td></tr>
+  <tr><td>客戶</td><td><i class="L"></i></td><td>走內部採購與法務；確認 SLA：每週一 10:00 前出清單</td><td>核准單</td><td>驗收與撥款條件都看懂了嗎？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>章程 v1.1：技術方案定了才估預算，W4 初估</li><li>ADR-002：唯一副作用是 Gmail 草稿，寄出只由人</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：核准單簽回 → 進 6</li><li><b>預算用完</b>：估算超過 BAC 10% → 縮範圍再提</li><li><b>需澄清</b>：決策者未定 → 不進 6</li></ul></div>
+ </div>
+</div>
+</details>
+
+<!-- ===== 6 規劃與啟動 ===== -->
+<details class="sax-st">
+<summary><em>6</em><b>規劃與啟動</b><small>W4 · 1/4 到 1/8</small><span class="sax-gate">關卡：Kickoff 會議</span></summary>
+<div class="sax-body">
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="C"></i></td><td>列出所有承諾：協商結論與答應的改法</td><td>承諾交接清單</td><td>有沒有口頭承諾沒寫下來？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="I"></i></td><td>POC 腳本與 12 月資料轉成測試案例（金額類型 8 類各至少 1 案）</td><td>可重用的測試資產</td><td>交付團隊拿得到這些腳本嗎？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>PRD v1 簽核版、週清單樣板的版本對照</td><td>版本對照表</td><td>交付日有依賴還沒定案的規格嗎？</td></tr>
+  <tr><td>專案經理</td><td><i class="L"></i></td><td>管控表（待辦分頁）每項有負責人、日期、前置；週節奏：週一開工信、週三收成、週四週會、週五週結；風險登錄沿用 Weeks RK 區塊</td><td>Kickoff 簡報、管控表、溝通計畫</td><td>每一項都有負責人和日期嗎？</td></tr>
+  <tr><td>工程師</td><td><i class="C"></i></td><td>GitHub repo、排程主機、API key 環境變數；CSV 一律文字格式匯入（RK-3）</td><td>環境清單</td><td>帳號和權限申請送出了嗎？</td></tr>
+  <tr><td>客戶</td><td><i class="L"></i></td><td>決策者每週出席；指派業務窗口；W4 前提供 vendors.csv（G-3）</td><td>客戶端資源清單</td><td>決策窗口每週都能出席嗎？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>D-2 章程 v1.2、D-3 Loop 停止條件</li><li>tender-match 硬關卡：分數 70、截止前 3 天、每日草稿 5 封</li><li>.claude/metadata.json：權限與 hook 一覽</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：管控表缺負責人或日期的項目 = 0 → 進 7</li><li><b>沒有進展</b>：vendors.csv 兩週沒到 → 升級決策者</li></ul></div>
+ </div>
+</div>
+</details>
+
+<!-- ===== 7 建置與整合 ===== -->
+<details class="sax-st">
+<summary><em>7</em><b>建置與整合</b><small>W5 到 W6 · 1/11 到 1/22</small><span class="sax-gate">關卡：試產第 1 份檢討</span></summary>
+<div class="sax-body">
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="I"></i></td><td>追加需求（例如市場分析、儀表板）轉給專案走變更，不直接答應</td><td>需求紀錄</td><td>追加需求有轉給專案走變更嗎？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="I"></i></td><td>正式資料量下指標還成立嗎：每天約 2,900 筆，去重後重算截止日補齊率</td><td>指標對照表</td><td>正式資料量下指標還成立嗎？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>規格澄清；守住範圍（章程範圍外：市場分析、儀表板、自動投標）</td><td>規格決議紀錄</td><td>新需求有走變更流程嗎？</td></tr>
+  <tr><td>專案經理</td><td><i class="L"></i></td><td>每週用收成對管控表；變更單與影響評估；卡關依層級升級</td><td>週報、變更單</td><td>每個狀態都有證據嗎？</td></tr>
+  <tr><td>工程師</td><td><i class="L"></i></td><td>依資料分層：L2 清理（去重、案號修復、金額類型）、L3 判定、L5 週清單與草稿；API 失敗重試與告警</td><td>可測版本、技術文件</td><td>介面出錯時怎麼處理與重送？</td></tr>
+  <tr><td>客戶</td><td><i class="C"></i></td><td>回覆規格疑問；提供人工登打檔做對帳（決策規則 7）</td><td>確認紀錄</td><td>在等客戶回覆的事有人追嗎？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>PRD §9 資料缺口 G-1 到 G-7 的處理週次</li><li>N-6：Q9 狀態流補「開標／審標」「減價／議價中」</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：W6 試產第 1 份準時產出 → 進 8</li><li><b>動作被擋</b>：hook 擋下寄信或改核准紀錄 → 照設計，不繞過</li></ul></div>
+ </div>
+</div>
+</details>
+
+<!-- ===== 8 測試與驗收 ===== -->
+<details class="sax-st">
+<summary><em>8</em><b>測試與驗收</b><small>W7 · 1/25 到 1/29</small><span class="sax-gate">關卡：UAT 簽核</span></summary>
+<div class="sax-body">
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="I"></i></td><td>驗收有爭議時，對照提案當初的承諾</td><td>爭議處理紀錄</td><td>爭議點當初是怎麼承諾的？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="C"></i></td><td>逐條對照驗收指標：漏列率 &lt; 2%（抽樣比對採購網）、重複列 0%、截止日中位數 ≥ 7 天</td><td>驗收對照表</td><td>每一條指標都驗過、都有證據嗎？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>缺陷分三類：資料問題、規則問題、需求變更</td><td>缺陷分類清單</td><td>這個缺陷該修規則還是改資料？</td></tr>
+  <tr><td>專案經理</td><td><i class="L"></i></td><td>SIT／UAT 計畫、缺陷關閉率、簽核排程；安全審查（只建草稿、不外流廠商資料）</td><td>測試計畫、驗收報告</td><td>嚴重缺陷都關了嗎？</td></tr>
+  <tr><td>工程師</td><td><i class="L"></i></td><td>SIT 與回歸：金額類型 8 類、截止日、hook 擋寄信與擋核准，每次改規則都重跑</td><td>SIT 報告</td><td>回歸測試做了嗎？</td></tr>
+  <tr><td>客戶</td><td><i class="L"></i></td><td>業務依真實情境用試產第 2 份做決定，簽署 UAT</td><td>UAT 簽核</td><td>誰簽、什麼時候簽？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>章程第 4 節成功指標：準時、不漏標、有準備時間、資料可信</li><li>決策依據規則 4：不確定不得當成通過</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：UAT 簽回且嚴重缺陷 = 0 → 進 9</li><li><b>預算用完</b>：修正輪次超過 3 輪（ADR-003）→ 縮範圍上線</li></ul></div>
+ </div>
+</div>
+</details>
+
+<!-- ===== 9 上線與維運 ===== -->
+<details class="sax-st">
+<summary><em>9</em><b>上線與維運</b><small>W8 到 W9 · 2/1 到 2/12</small><span class="sax-gate">關卡：上線檢核與結案回顧</span></summary>
+<div class="sax-body">
+ <table class="sax-t"><thead><tr><th>角色</th><th></th><th>這個專案要做的事</th><th>交出</th><th>檢核問題</th></tr></thead><tbody>
+  <tr><td>售前顧問</td><td><i class="C"></i></td><td>上線成效量化：每週被決定要投的標案數；評估是否開放給協力廠商</td><td>成效摘要</td><td>成效有拿得出來的數字嗎？</td></tr>
+  <tr><td>POC 檢核</td><td><i class="I"></i></td><td>回頭看判準哪些準、哪些不準，更新下一輪檢核表</td><td>檢核表新版</td><td>下一輪要多驗哪一項？</td></tr>
+  <tr><td>產品經理</td><td><i class="C"></i></td><td>上線問題回流：W9 候選「得標分析」是否進第二版</td><td>產品改善項目</td><td>哪一個問題下個版本一定要修？</td></tr>
+  <tr><td>專案經理</td><td><i class="L"></i></td><td>上線檢核、回退方案（停排程、回上週快照）、Hypercare 兩週值班、結案報告與教訓</td><td>上線檢核表、結案報告</td><td>回退方案演練過嗎？</td></tr>
+  <tr><td>工程師</td><td><i class="L"></i></td><td>部署與監控：抓取失敗告警、每日筆數異常告警；維運手冊；交接給資訊單位</td><td>維運手冊</td><td>半夜抓取失敗誰接、怎麼接？</td></tr>
+  <tr><td>客戶</td><td><i class="L"></i></td><td>教育訓練；內部支援流程；監督「週一 10:00 前」的 SLA</td><td>營運接手確認</td><td>常見問題內部能自己處理嗎？</td></tr>
+ </tbody></table>
+ <div class="sax-two">
+  <div><h4>已有的決議與證據</h4><ul><li>章程：W8 只做上線、不加新功能（農曆年）</li><li>上線目標：連續 4 週 100% 準時</li></ul></div>
+  <div><h4>出口</h4><ul><li><b>驗證成功</b>：連續 4 週準時且漏列率 &lt; 2% → 結案</li><li><b>沒有進展</b>：兩週沒人標「要投」→ 回 W2 重訪業務</li></ul></div>
+ </div>
+</div>
+</details>
+
+<h3 class="sax-h3">關卡會議的會議紀錄：照 PM 週會紀錄的寫法</h3>
+<p class="sub">每個階段的關卡會議都用同一張表寫，週四 12:00 寫進帳本「決議」分頁，週五週結才會改管控表。規則：</p>
+<ol class="sax-rules">
+ <li>每一列只有三種：<b>決議</b>、<b>待辦</b>、<b>風險</b>。沒有負責人或期限的待辦不算數，留在會上補齊。</li>
+ <li>每一列都要有<b>出處</b>：逐字稿時間或文件名稱；沒有出處的不寫。</li>
+ <li>決議寫明依據的數字版本或快照日期與決策者（決策依據規則 6）。</li>
+ <li>決議不直接改管控表：週五週結提案 → 你核准 → 寫回 → 快照。會上沒有人說「新增」的項目，不自動新增。</li>
+ <li>給主管的版本只放議題與結論，不放流程（negotiation-coordinator 鐵則）。</li>
+</ol>
+<div class="scroll"><table class="sax-t"><thead><tr><th>階段</th><th>種類</th><th>內容</th><th>負責人</th><th>期限</th><th>項目</th><th>出處</th></tr></thead><tbody>
+ <tr><td>4 POC</td><td>決議</td><td>試算只算總價決標；開口契約、單價、契約變更、後續擴充、複數決標排除</td><td>PM</td><td>2026-12-16</td><td>G-6</td><td>D-6 問題描述、RK-2</td></tr>
+ <tr><td>4 POC</td><td>待辦</td><td>提供人工登打檔與欄位定義</td><td>業務（待定）</td><td>2026-12-18</td><td>RK-4</td><td>風險檢討 §10</td></tr>
+ <tr><td>4 POC</td><td>待辦</td><td>確認決策依據規則 1 到 7 與差異門檻 5%</td><td>主管、決策者</td><td>2026-12-18</td><td>D-1</td><td>Weeks 決策依據規則</td></tr>
+ <tr><td>5 報價</td><td>待辦</td><td>預算初估（人天 × 費率＋工具費）送決策者</td><td>PM</td><td>2027-01-08</td><td>預算分頁</td><td>章程第 9 節</td></tr>
+ <tr><td>6 啟動</td><td>待辦</td><td>提供 vendors.csv（vendor_type、authorized_items）</td><td>業務（待定）</td><td>2027-01-04</td><td>G-3</td><td>PRD §9</td></tr>
+</tbody></table></div>
+<p class="note">表格是範例，前四列來自目前帳本的真實決議與待辦；後續會議照同一格式往下加。</p>
+</section>
+
+</main>
+
+<footer>技能分組參考 <a href="https://erictechpro.github.io/super-board/skill-map/">super-board skill map</a>。</footer>
+
+<dialog id="dlg"><div class="dh"><small id="dS"></small><h3 id="dT"></h3></div><dl class="db"><dt>目的</dt><dd id="dG"></dd><dt>產出</dt><dd id="dO"></dd><dt>指令 / 工具</dt><dd class="cmd"><span id="dC"></span><button id="cp">複製</button></dd><dt>狀態</dt><dd id="dK"></dd></dl><div class="seg" id="seg"></div><div class="seg"><button id="close">關閉</button></div></dialog>
+
+<script>
+{
+const K={sb:['已安裝','var(--k1)'],pm:['已安裝','var(--k1)'],ext:['外部','var(--k2)'],mcp:['連接器','var(--k3)'],auth:['需授權','var(--k4)'],plan:['規劃中','var(--k5)'],file:['本機','var(--k6)']};
+const KD={sb:'super-board 套件，已安裝，可直接下指令。',pm:'PM 技能，已安裝，可直接下指令。',ext:'外部技能（@mattpocock 或 @cloudflare），本機尚未安裝，需要先安裝才能用。',mcp:'連接器已連線，我可以直接操作。',auth:'連接器需要你先在 /mcp 授權。',plan:'super-board 規劃中、尚未推出，先用替代方案。',file:'本專案資料夾裡的檔案或腳本。'};
+// [id, 標題, 說明, 指令, 種類, 目的, 產出, 路徑, 標籤]
+const S=[
+ {n:'啟動',g:'KICKOFF',c:'var(--s1)',k:[
+  ['charter','專案章程','為何做、做給誰','/pm-execution:write-prd','pm','對齊目標與範圍，避免做到一半才發現方向不同','一頁章程：背景、目標、範圍內外、時程、預算','board fast'],
+  ['stake','利害關係人','誰決策、誰使用','/pm-execution:stakeholder-map','pm','找出採購、資訊、使用單位的影響力與關注點','權力 × 關注矩陣與溝通計畫','board'],
+  ['kpi','成功指標','北極星與輸入指標','/pm-marketing-growth:north-star','pm','定義可量測的成功標準','北極星指標、基準值與目標值','board'],
+  ['kick','啟動會議','排會、寄議程','Google Calendar + Gmail','mcp','把關係人拉進同一場啟動會議','行事曆邀請草稿與議程信草稿（寄出前經你確認）','board week']]},
+ {n:'想法釐清',g:'IDEAS',c:'var(--s2)',k:[
+  ['grill','/grill-me','想法清楚 · 一次對話','/grill-me','ext','用連續追問把清楚的想法逼出細節','可直接寫規格的決策清單','fast'],
+  ['way','/wayfinder','想法模糊 · 多次對話','/wayfinder','ext','想法還模糊時，分多次對話探路','收斂後的方向與待驗證假設','board'],
+  ['users','使用者訪談','聽採購人員怎麼找標案','/pm-product-discovery:interview','pm','了解找標、比價、追蹤的實際流程與痛點','訪談腳本與洞察摘要','board'],
+  ['risk','事前驗屍','假設失敗，原因是？','/pm-execution:pre-mortem','pm','預先找出最大風險並安排緩解','風險清單與緩解負責人','board']]},
+ {n:'規格',g:'SPEC',c:'var(--s3)',k:[
+  ['prd','/to-spec','寫一份規格','/to-spec · /pm-execution:write-prd','ext','把問題、使用者故事、驗收條件寫成一份規格','規格文件（PRD）','fast board loop'],
+  ['scope','範圍與優先序','先做什麼、不做什麼','/pm-execution:prioritization-frameworks','pm','用價值 × 成本排出 MVP','RICE 或 MoSCoW 排序表','board'],
+  ['sa','解決方案架構','交棒 SA 看板','SA 看板 · /engineering:system-design','pm','決定資料流、儲存、排程、介面與部署','架構圖與決策紀錄（ADR）','board','交棒'],
+  ['src','資料來源評估','採購 API、TFDA','fetch_tenders.py','file','確認來源穩定度、授權、欄位與更新頻率','資料來源與欄位對照表','board']]},
+ {n:'拆票分流',g:'TICKETS',c:'var(--s4)',k:[
+  ['tickets','/to-tickets','把規格切成票','/to-tickets · /pm-execution:write-stories','ext','把規格切成可獨立完成、可驗收的票','票清單與驗收條件','fast board loop'],
+  ['gate','幾張票？','1–5 快速 · 6+ 看板','分流判斷','pm','依票數決定走快速路徑或看板路徑','路徑決定','fast board loop','分流'],
+  ['fast','/implement-spec','快速 · 一次對話 · 無 QA','/implement-spec','ext','1–5 張票時一次對話做完','直接完成的程式變更','fast']]},
+ {n:'建置線',g:'BUILD · super-build',c:'var(--s5)',k:[
+  ['sboard','/super-board','6+ 張票 · 開看板','/super-board:super-board','sb','在 GitHub Project 上開 Build → QA → Review 三條線','GitHub Project 看板與自動流轉','board loop'],
+  ['build','super-build','建置線：取票開分支','/super-board:super-build','sb','從看板取票、寫程式、開 PR','每張票一個 PR','board loop'],
+  ['fetch','每日資料抓取','抓政府採購公告','python fetch_tenders.py','file','穩定取得每日標案與決標資料','tenders_YYYYMMDD.csv','board','已有'],
+  ['clean','資料清理與篩選','去重、分類、關鍵字','/data:explore-data','pm','把原始公告整理成可查詢的乾淨資料','清理腳本與篩選規則','board'],
+  ['dash','查詢與儀表板','標案、決標、得標廠商','/data:build-dashboard','pm','一眼看到重點標案與趨勢','查詢介面或儀表板','board'],
+  ['alert','通知與追蹤','關鍵字命中就通知','排程工作 + Gmail','mcp','新標案符合條件時主動提醒','通知規則與寄送管道','board']]},
+ {n:'測試線',g:'QA · super-qa',c:'var(--s6)',k:[
+  ['qa','super-qa','測試線：建好就測','/super-board:super-qa','sb','每個 PR 進來就跑功能測試','QA 結果寫回 PR','board loop'],
+  ['auto','自動化 QA','Playwright 回歸測試','/playwright-qa:playwright-qa','pm','每次改版自動驗證查詢與頁面','QA 報告與截圖','board','已有'],
+  ['test','測試情境','正常、邊界、錯誤','/pm-execution:test-scenarios','pm','從使用者故事推導完整測試情境','測試情境清單','board'],
+  ['uat','使用者驗收','真實使用者試用','/pm-execution:sprint','pm','確認交付符合驗收條件','UAT 簽核與問題清單','board']]},
+ {n:'審查線',g:'REVIEW · super-review',c:'var(--s7)',k:[
+  ['review','super-review','審查線：讀 PR 給意見','/super-board:super-review','sb','逐一審查 PR 的正確性與品質','審查意見與通過標記','board loop'],
+  ['sec','PR 安全審查','單一 PR 的安全檢查','/super-board:pr-security-review','sb','檢查每個 PR 是否帶入安全問題','安全審查結果','board'],
+  ['audit','/security-audit','全 repo 安全稽核','/security-audit','ext','定期對整個 repo 做一次安全稽核','稽核報告','board']]},
+ {n:'上線',g:'DEPLOY',c:'var(--s8)',k:[
+  ['deploy','super-deploy','部署線','super-deploy','plan','自動部署線，super-board 尚未推出','—','board'],
+  ['check','上線檢查','部署前最後確認','/engineering:deploy-checklist','pm','確認資料、權限、排程、回復方案都就緒','上線檢查清單','board'],
+  ['train','教育訓練','讓使用者會用','/pm-execution:release-notes','pm','說明新功能與操作方式','版本說明與操作手冊','board']]},
+ {n:'回饋迴圈',g:'LOOP · 永遠最後',c:'var(--s9)',k:[
+  ['collect','/super-collect','從錯誤與數據找真問題','/super-board:super-collect','sb','讀 Sentry、PostHog、GitHub，驗證後寫 findings 文件，回到 /to-spec','findings 文件','loop'],
+  ['retro','回顧','學到什麼、下一步','/pm-execution:retro','pm','總結成果、指標達成度與經驗','回顧紀錄','board week'],
+  ['brief','週簡報','一頁給關係人','/pm-brief:pm-brief','pm','每週一頁簡報讓關係人不用開會也知道進度','【週簡報】','week']]}
+];
+const U=[
+ ['mon','週一開盤','排本週目標與帳本','/pm-week:pm-week-ledger','pm','每週一定 3 個目標、指派負責人','本週帳本','week'],
+ ['daily','每日站會','完成、進行、卡關','/engineering:standup','pm','15 分鐘同步','站會紀錄','week'],
+ ['thu','週四文件','更新規格與文件','/pm-week:pm-week-doc','pm','讓文件跟上實作','更新後的文件','week'],
+ ['fri','週五結算','結算進度、排下週','/pm-week:pm-week-tracker','pm','打勾完成項、記錄風險','週結算','week'],
+ ['cost','成本帳本','工時與花費','/pm-cost:pm-cost','pm','記錄工時與成本，週五一起結','成本帳本','week'],
+ ['coach','陪跑教練','健康檢查','/pm-coach:pm-coach','pm','定期檢查專案節奏是否健康','健康檢查回饋','week'],
+ ['refine','/ui-refine-loop','反覆修一個頁面','/super-board:ui-refine-loop','sb','儀表板做好後，用 Impeccable 反覆打磨','改好的頁面與 PR',''],
+ ['visual','/visual','畫一張圖','/super-board:visual','sb','把目前工作畫成一張精緻視覺','一張圖或頁面',''],
+ ['gsync','/git-sync','commit · pull · push','/super-board:git-sync','sb','一次同步目前分支','同步好的分支','']];
+const M=[
+ ['cal','Google 日曆','會議與里程碑','Google Calendar','mcp','排啟動會、週會、驗收會','行事曆事件（建立前經你確認）','week'],
+ ['gmail','Gmail','週報與通知草稿','Gmail','mcp','起草週報、通知信','草稿（寄出前經你確認）','week'],
+ ['sheets','Google 試算表','週計畫與帳本','Google Sheets','mcp','把週計畫、成本帳本放到雲端共用','共用試算表','week'],
+ ['docs','Google 文件','PRD 與會議紀錄','Google Docs · Claude Docs','mcp','規格與紀錄可共同編輯','共用文件',''],
+ ['slides','Google 簡報','週簡報與結案簡報','Google Slides','mcp','把週簡報做成投影片','簡報',''],
+ ['drive','Google 雲端硬碟','檔案集中','Google Drive','mcp','CSV、報告、截圖集中存放','共用資料夾',''],
+ ['pw','Playwright','自動瀏覽與測試','Playwright MCP','mcp','跑網頁回歸測試與截圖','測試截圖與報告',''],
+ ['sched','排程工作','每週自動提醒','Scheduled tasks','mcp','每週一早上自動開盤、每日抓標案','排程任務','week'],
+ ['gh','GitHub','repo 與 Project','GitHub','auth','super-board 三條線的基地','repo、Project、PR','board loop']];
+const W=[
+ ['週一','開盤','看板對帳、定本週 3 個目標',['pm-week-ledger','pm-coach'],['日曆','排程工作']],
+ ['每日','站會','完成、進行、卡關；看 super-board 三條線',['standup','super-board'],['Gmail']],
+ ['週三','檢核','進度過半了嗎？要砍範圍還是加人',['pm-week-ledger','super-collect'],['試算表']],
+ ['週四','文件','更新規格、決策紀錄與看板',['pm-week-doc','to-spec'],['文件','雲端硬碟']],
+ ['週五','結算','打勾、記成本、寫週簡報、排下週',['pm-week-tracker','pm-cost','pm-brief'],['簡報','Gmail']]];
+const P=[
+ ['W1','12/14–12/18','啟動','完成專案章程、利害關係人地圖','專案章程 v1','年底假期，決策者可能不在'],
+ ['W2','12/21–12/25','啟動 · 想法釐清','定北極星指標，約 3–5 位使用者訪談','指標表、訪談紀錄',''],
+ ['W3','12/28–1/1','規格','寫 PRD、排 MVP、交棒 SA 看板','PRD v1、SA 看板','元旦連假'],
+ ['W4','1/4–1/8','拆票分流','拆票、決定快速或看板路徑；建 GitHub repo','票清單','資料夾還不是 git repo'],
+ ['W5','1/11–1/15','建置','資料清理與篩選規則','清理腳本',''],
+ ['W6','1/18–1/22','建置 · 測試','查詢介面或儀表板，super-qa 跟測','儀表板 v1',''],
+ ['W7','1/25–1/29','測試 · 審查','通知機制、UAT、PR 安全審查','測試報告',''],
+ ['W8','2/1–2/5','上線','上線檢查、教育訓練','上線、操作手冊','農曆年前收尾'],
+ ['W9','2/8–2/12','回饋迴圈','/super-collect 回收問題、回顧','findings 文件、回顧','']];
+const FLOW=[['想法','grill-me / wayfinder','var(--s2)'],['規格','to-spec','var(--s3)'],['拆票','to-tickets','var(--s4)'],['建置','super-build','var(--s5)'],['測試','super-qa','var(--s6)'],['審查','super-review','var(--s7)'],['上線','deploy','var(--s8)'],['回收','super-collect','var(--s9)']];
+const ST=[['','未開始'],['doing','進行中'],['done','完成'],['block','卡關']];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let st=store.get('kb-status',{fetch:'done',auto:'done'});
+const all={};
+const card=(k,c,s)=>{all[k[0]]={k,c,s};const kk=K[k[4]];return `<div class="card${k[0]==='gate'?' dec':''}" tabindex="0" role="button" data-id="${k[0]}" data-p="${k[7]||''}" style="--c:${c};--kc:${kk[1]}"><em class="k">${kk[0]}</em>${k[8]?`<em class="tag">${k[8]}</em>`:''}<i class="dot"></i><b>${k[1]}</b><span>${k[2]}</span><span class="cmd">${k[3]}</span></div>`};
+const lane=document.getElementById('lane');
+all.hub={k:['hub','PM 指揮中心','','','pm','每週一打開本看板，對照每張卡的狀態，決定本週推進哪幾張','本週 3 個目標、更新後的卡片狀態','board'],c:'var(--s1)',s:'總覽'};
+lane.innerHTML=`<div class="router"><div class="lab">ROUTER · 總覽</div><div class="card" tabindex="0" role="button" data-id="hub" data-p="fast board loop week" style="--c:var(--s1)"><b>PM 指揮中心</b><span>每週從這裡開始</span></div></div>`+
+ S.map((s,i)=>`<section class="stage" style="--c:${s.c}"><div class="sh">${s.n}<button aria-label="收合 ${s.n}">∨</button></div><div class="st">階段 ${i+1} · ${s.g}</div><div class="sn">${s.n}</div><div class="cards">${s.k.map(k=>card(k,s.c,`階段 ${i+1} · ${s.n}`)).join('')}</div></section>`).join('');
+const ut=document.getElementById('utils');ut.style.setProperty('--n',U.length);ut.innerHTML=U.map(u=>card(u,'var(--u)','隨時可用')).join('');
+const mc=document.getElementById('mcps');mc.style.setProperty('--n',M.length);mc.innerHTML=M.map(u=>card(u,'var(--m)','連接器')).join('');
+document.getElementById('flow').innerHTML=FLOW.map((f,i)=>`<div style="--c:${f[2]}"><em>${i+1}</em><b>${f[0]}</b><small>${f[1]}</small></div>`).join('');
+document.getElementById('week').innerHTML=W.map(w=>`<div><small>${w[0]}</small><b>${w[1]}</b><p>${w[2]}</p>${w[3].map(x=>`<code>${x}</code>`).join('')}${w[4].map(x=>`<code class="mc">${x}</code>`).join('')}</div>`).join('');
+const pd=store.get('kb-plan',null)||P;
+const tb=document.querySelector('#plan tbody');
+const wi=Math.floor((new Date()-new Date(2026,11,14))/(7*864e5));
+tb.innerHTML=pd.map((r,i)=>`<tr class="${i===wi?'now':''}">${r.map((c,j)=>`<td ${j>1?'contenteditable':''} data-r="${i}" data-c="${j}"></td>`).join('')}</tr>`).join('');
+tb.querySelectorAll('td').forEach(td=>{td.textContent=pd[td.dataset.r][td.dataset.c]});
+tb.addEventListener('input',e=>{const t=e.target;pd[t.dataset.r][t.dataset.c]=t.textContent;store.set('kb-plan',pd)});
+document.getElementById('wk').textContent=wi<0?'開工前 · W1 12/14 起':wi<pd.length?pd[wi][0]+' · '+pd[wi][2]:'計畫期後';
+const ids=S.flatMap(s=>s.k.map(k=>k[0]));
+const paint=el=>{if(el.dataset.id==='hub')return;el.classList.remove('s-doing','s-done','s-block');if(st[el.dataset.id])el.classList.add('s-'+st[el.dataset.id])};
+const prog=()=>{const n=ids.filter(i=>st[i]==='done').length;document.getElementById('pct').textContent=`${n} / ${ids.length} 張`;document.getElementById('bar').style.width=(n/ids.length*100)+'%';
+ const cur=S.find(s=>s.k.some(k=>st[k[0]]!=='done'&&!['grill','way','fast','deploy','audit'].includes(k[0])));document.getElementById('stg').textContent=cur?cur.n:'全部完成'};
+document.querySelectorAll('.card[data-id]').forEach(paint);
+const $=i=>document.getElementById(i);
+const dlg=$('dlg');let cur=null;
+const open=id=>{const o=all[id];if(!o)return;cur=id;dlg.style.setProperty('--c',o.c);
+ $('dS').textContent=o.s;$('dT').textContent=o.k[1];$('dG').textContent=o.k[5];$('dO').textContent=o.k[6];$('dC').textContent=o.k[3]||'本看板';$('dK').textContent=KD[o.k[4]];
+ $('seg').innerHTML=id==='hub'?'':ST.map(s=>`<button data-s="${s[0]}" aria-pressed="${(st[id]||'')===s[0]}">${s[1]}</button>`).join('');$('cp').textContent='複製';dlg.showModal()};
+const board=document.querySelector('.board');
+board.addEventListener('click',e=>{
+ const b=e.target.closest('.sh button');if(b){const s=b.closest('.stage');s.classList.toggle('closed');b.textContent=s.classList.contains('closed')?'›':'∨';return}
+ const c=e.target.closest('.card');if(c)open(c.dataset.id)});
+board.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(c.dataset.id)}});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[cur]=b.dataset.s;store.set('kb-status',st);
+ $('seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll(`.card[data-id="${cur}"]`).forEach(paint);prog()});
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('dC').textContent);$('cp').textContent='已複製'}catch(e){$('cp').textContent='無法複製'}};
+$('close').onclick=()=>dlg.close();
+$('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();document.querySelectorAll('.card').forEach(c=>{const o=all[c.dataset.id];c.classList.toggle('hide',!!v&&!(c.textContent+(o?o.k.join(''):'')).toLowerCase().includes(v))})});
+let path=store.get('kb-path','');
+const setPath=p=>{path=p;store.set('kb-path',p);board.classList.toggle('dim',!!p);
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',!!p&&c.dataset.p.split(' ').includes(p)));
+ document.querySelectorAll('#paths button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))};
+$('paths').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPath(b.dataset.p)});
+setPath(path);
+let timer=null;
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ 播放流程';document.querySelectorAll('.pulse').forEach(x=>x.classList.remove('pulse'));return}
+ const p=path||'board';if(!path)setPath('board');
+ const seq=[...document.querySelectorAll('#lane .card')].filter(c=>c.dataset.p.split(' ').includes(p));
+ let i=0;$('play').textContent='■ 停止';
+ const wrap=$('wrap');
+ timer=setInterval(()=>{document.querySelectorAll('.pulse').forEach(x=>x.classList.remove('pulse'));if(i>=seq.length){clearInterval(timer);timer=null;$('play').textContent='▶ 播放流程';return}
+  const c=seq[i++];c.classList.add('pulse');wrap.scrollTo({left:Math.max(0,c.getBoundingClientRect().left-wrap.getBoundingClientRect().left+wrap.scrollLeft-wrap.clientWidth/2+90),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},750)};
+let closed=false;$('col').onclick=e=>{closed=!closed;document.querySelectorAll('.stage').forEach(s=>{s.classList.toggle('closed',closed);s.querySelector('.sh button').textContent=closed?'›':'∨'});e.target.textContent=closed?'全部展開':'全部收合'};
+prog();
+}
+</script>
+</body>
+</html>
